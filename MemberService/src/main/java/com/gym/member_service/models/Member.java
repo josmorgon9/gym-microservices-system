@@ -52,7 +52,7 @@ public class Member {
 	private LocalDateTime createdAt;
 
 	@PrePersist
-	private void onCreate() {
+	private void whenCreate() {
 		if (this.createdAt == null) {
 			this.createdAt = LocalDateTime.now();
 		}
