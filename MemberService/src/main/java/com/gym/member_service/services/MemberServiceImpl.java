@@ -1,11 +1,13 @@
 package com.gym.member_service.services;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.gym.member_service.dto.AccessStatusDTO;
 import com.gym.member_service.dto.MemberUpdateDTO;
 import com.gym.member_service.models.Member;
 import com.gym.member_service.models.MemberStatus;
@@ -98,6 +100,69 @@ public class MemberServiceImpl implements MemberService {
 			return Optional.of(updatedMember);
 		}
 		return optMem;
+	}
+
+	@Override
+	public Optional<AccessStatusDTO> checkAccessStatus(Long id) {
+		Optional<Member> optMem = repository.findById(id);
+		if (optMem.isPresent()) {
+			Member member = optMem.get();
+
+			boolean active = member.getStatus() == MemberStatus.ACTIVE;
+
+			String message = active ? "Acceso concedido" : "Acceso denegado: El socio no está activo";
+
+			AccessStatusDTO response = new AccessStatusDTO(member.getId(),
+					member.getFirstName() + " " + member.getLastName(), active, member.getStatus().toString(), message);
+
+			return Optional.of(response);
+		}
+
+		return Optional.empty();
+	}
+
+	@Override
+	public List<Member> findByStatus(MemberStatus status) {
+
+		List<Member> allMembers = (List<Member>) repository.findAll();
+		List<Member> filteredMembers = new ArrayList<>();
+
+		for (Member m : allMembers) {
+			if (m.getStatus().equals(status)) {
+				filteredMembers.add(m);
+			}
+		}
+
+		return filteredMembers;
+	}
+
+	@Override
+	public List<Member> findByFullName(String firstName, String lastName) {
+		List<Member> allMembers = (List<Member>) repository.findAll();
+		List<Member> filteredMembers = new ArrayList<>();
+
+		for (Member m : allMembers) {
+			if ((firstName == null || m.getFirstName().toLowerCase().contains(firstName.toLowerCase()))
+					&& (lastName == null || m.getLastName().toLowerCase().contains(lastName.toLowerCase()))) {
+				filteredMembers.add(m);
+			}
+		}
+		return filteredMembers;
+	}
+
+	public List<Member> findByBirthMonth(int month) {
+
+		List<Member> allMembers = (List<Member>) repository.findAll();
+		List<Member> filteredMembers = new ArrayList<>();
+
+		for (Member m : allMembers) {
+			if (m.getBirthDate() != null) {
+				if (m.getBirthDate().getMonthValue() == month) {
+					filteredMembers.add(m);
+				}
+			}
+		}
+		return filteredMembers;
 	}
 
 }

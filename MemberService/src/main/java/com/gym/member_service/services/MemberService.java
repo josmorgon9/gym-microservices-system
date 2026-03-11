@@ -3,8 +3,10 @@ package com.gym.member_service.services;
 import java.util.List;
 import java.util.Optional;
 
+import com.gym.member_service.dto.AccessStatusDTO;
 import com.gym.member_service.dto.MemberUpdateDTO;
 import com.gym.member_service.models.Member;
+import com.gym.member_service.models.MemberStatus;
 
 public interface MemberService {
 
@@ -21,4 +23,12 @@ public interface MemberService {
 	Optional<Member> deactivate(Long id);
 
 	Optional<Member> markAsDebtor(Long id);
+
+	Optional<AccessStatusDTO> checkAccessStatus(Long id);
+
+	List<Member> findByStatus(MemberStatus status);
+
+	List<Member> findByFullName(String firstName, String lastName);
+	
+	List<Member> findByBirthMonth(int month);
 }

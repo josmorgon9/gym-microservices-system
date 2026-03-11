@@ -13,10 +13,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.gym.member_service.dto.AccessStatusDTO;
 import com.gym.member_service.dto.MemberUpdateDTO;
 import com.gym.member_service.models.Member;
+import com.gym.member_service.models.MemberStatus;
 import com.gym.member_service.services.MemberService;
 
 @RestController
@@ -84,6 +87,45 @@ public class MemberController {
 			return ResponseEntity.ok(optMember.get());
 		}
 		return ResponseEntity.notFound().build();
+	}
+
+	@GetMapping("/{id}/access-status")
+	public ResponseEntity<?> getAccessStatus(@PathVariable Long id) {
+		Optional<AccessStatusDTO> access = service.checkAccessStatus(id);
+
+		if (access.isPresent()) {
+			return ResponseEntity.ok(access.get());
+		}
+
+		return ResponseEntity.notFound().build();
+	}
+
+	@GetMapping("/search-status")
+	public ResponseEntity<List<Member>> findByStatus(@RequestParam MemberStatus status) {
+		List<Member> filteredList = service.findByStatus(status);
+
+		return ResponseEntity.ok(filteredList);
+	}
+
+	@GetMapping("/search")
+	public ResponseEntity<List<Member>> searchByFullName(@RequestParam(required = false) String firstName,
+			@RequestParam(required = false) String lastName) {
+
+		List<Member> filteredList = service.findByFullName(firstName, lastName);
+
+		return ResponseEntity.ok(filteredList);
+	}
+
+	@GetMapping("/search-month")
+	public ResponseEntity<List<Member>> searchByMonth(@RequestParam int month) {
+
+		if (month < 1 || month > 12) {
+			return ResponseEntity.badRequest().build();
+		}
+
+		List<Member> filteredList = service.findByBirthMonth(month);
+		
+		return ResponseEntity.ok(filteredList);
 	}
 
 }
