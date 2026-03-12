@@ -7,7 +7,7 @@ import lombok.Data;
 @AllArgsConstructor
 public class AccessStatusDTO {
 
-	private Long id;
+	private Long memberId;
 
 	private String fullName;
 
