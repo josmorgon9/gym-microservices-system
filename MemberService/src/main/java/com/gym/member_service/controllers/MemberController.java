@@ -95,6 +95,16 @@ public class MemberController {
 		return ResponseEntity.notFound().build();
 	}
 
+	@Operation(summary = "Registrar pago de cuota", description = "Actualiza la fecha de vencimiento a 1 mes desde hoy y activa al socio.")
+	@PatchMapping("/{id}/pay")
+	public ResponseEntity<?> registerPayment(@PathVariable Long id) {
+		Optional<Member> optMember = service.renewSubscription(id);
+		if (optMember.isPresent()) {
+			return ResponseEntity.ok(optMember.get());
+		}
+		return ResponseEntity.notFound().build();
+	}
+
 	@Operation(summary = "Desactivar socio", description = "Cambia el estado del socio a INACTIVE.")
 
 	@PatchMapping("/{id}/set-inactive")

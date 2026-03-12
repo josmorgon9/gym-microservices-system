@@ -1,10 +1,12 @@
 package com.gym.member_service.services;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import com.gym.member_service.dto.AccessStatusDTO;
@@ -13,7 +15,10 @@ import com.gym.member_service.models.Member;
 import com.gym.member_service.models.MemberStatus;
 import com.gym.member_service.repositories.MemberRepository;
 
+import lombok.extern.slf4j.Slf4j;
+
 @Service
+@Slf4j
 public class MemberServiceImpl implements MemberService {
 
 	@Autowired
@@ -156,13 +161,44 @@ public class MemberServiceImpl implements MemberService {
 		List<Member> filteredMembers = new ArrayList<>();
 
 		for (Member m : allMembers) {
-			if (m.getBirthDate() != null) {
-				if (m.getBirthDate().getMonthValue() == month) {
-					filteredMembers.add(m);
-				}
+			if (m.getBirthDate() != null && m.getBirthDate().getMonthValue() == month) {
+				filteredMembers.add(m);
 			}
 		}
 		return filteredMembers;
+	}
+
+	@Override
+	public Optional<Member> renewSubscription(Long id) {
+		Optional<Member> optMem = repository.findById(id);
+		if (optMem.isPresent()) {
+			Member memberDb = optMem.get();
+			memberDb.setStatus(MemberStatus.ACTIVE);
+			memberDb.setLastPaymentDate(LocalDate.now());
+			memberDb.setExpirationDate(LocalDate.now().plusMonths(1));
+			Member updatedMember = repository.save(memberDb);
+			return Optional.of(updatedMember);
+		}
+		return Optional.empty();
+	}
+
+	// @Scheduled(fixedRate = 10000)
+	@Scheduled(cron = "0 45 7 * * *")
+	public void checkSubscriptions() {
+		log.info("Iniciando revisión automática de pagos...");
+
+		List<Member> allMembers = (List<Member>) repository.findAll();
+		LocalDate today = LocalDate.now();
+
+		for (Member m : allMembers) {
+			if (m.getStatus() == MemberStatus.ACTIVE) {
+				if (m.getExpirationDate() != null && today.isAfter(m.getExpirationDate())) {
+					m.setStatus(MemberStatus.DEBTOR);
+					repository.save(m);
+					log.info("Socio marcado como deudor: " + m.getFirstName() + " " + m.getLastName());
+				}
+			}
+		}
 	}
 
 }

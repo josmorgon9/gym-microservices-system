@@ -31,4 +31,8 @@ public interface MemberService {
 	List<Member> findByFullName(String firstName, String lastName);
 	
 	List<Member> findByBirthMonth(int month);
+	
+	Optional<Member> renewSubscription(Long id);
+    
+	void checkSubscriptions();
 }

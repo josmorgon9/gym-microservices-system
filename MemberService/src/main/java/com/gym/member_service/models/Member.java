@@ -51,6 +51,12 @@ public class Member {
 	@NotNull
 	private LocalDateTime createdAt;
 
+	@NotNull
+	private LocalDate lastPaymentDate;
+
+	@NotNull
+	private LocalDate expirationDate;
+
 	@PrePersist
 	private void whenCreate() {
 		if (this.createdAt == null) {
@@ -58,6 +64,12 @@ public class Member {
 		}
 		if (this.status == null) {
 			this.status = MemberStatus.ACTIVE;
+		}
+		if (this.lastPaymentDate == null) {
+			this.lastPaymentDate = LocalDate.now();
+		}
+		if (this.expirationDate == null) {
+			this.expirationDate = LocalDate.now().plusMonths(1);
 		}
 	}
 
