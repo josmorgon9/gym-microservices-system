@@ -122,12 +122,12 @@ public class MemberServiceImpl implements MemberService {
 		if (optMem.isPresent()) {
 			Member member = optMem.get();
 
-			boolean active = member.getStatus() == MemberStatus.ACTIVE;
+			boolean active = MemberStatus.ACTIVE.equals(member.getStatus());
 
 			String message = active ? "Acceso concedido" : "Acceso denegado: El socio no está activo";
 
 			AccessStatusDTO response = new AccessStatusDTO(member.getId(),
-					member.getFirstName() + " " + member.getLastName(), active, member.getStatus().toString(), message);
+					member.getFirstName() + " " + member.getLastName(), active, member.getStatus().name(), message);
 
 			return Optional.of(response);
 		}
@@ -192,6 +192,7 @@ public class MemberServiceImpl implements MemberService {
 	}
 
 	// @Scheduled(fixedRate = 10000)
+	// Interesa hacer un  paquete solo de crons
 	@Scheduled(cron = "0 45 7 * * *")
 	public void checkSubscriptions() {
 		log.info("Iniciando revisión automática de pagos...");

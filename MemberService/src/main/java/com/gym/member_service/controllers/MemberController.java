@@ -38,7 +38,7 @@ public class MemberController {
 
 	@Operation(summary = "Listar todos los socios", description = "Obtiene una lista completa de todos los socios registrados en Oracle.")
 	@ApiResponse(responseCode = "200", description = "Lista obtenida con éxito")
-
+	// Dar de x cantidad en x (pej 50)
 	@GetMapping
 	public ResponseEntity<?> list() {
 		List<Member> members = service.findAll();
@@ -48,7 +48,6 @@ public class MemberController {
 	@Operation(summary = "Buscar socio por ID", description = "Devuelve los datos de un único socio.")
 	@ApiResponses(value = { @ApiResponse(responseCode = "200", description = "Socio encontrado"),
 			@ApiResponse(responseCode = "404", description = "Socio no encontrado") })
-
 	@GetMapping("/{id}")
 	public ResponseEntity<?> findId(@Parameter(description = "ID del socio", example = "1") @PathVariable Long id) {
 		Optional<Member> optMember = service.findById(id);
@@ -63,7 +62,6 @@ public class MemberController {
 	@Operation(summary = "Actualizar socio", description = "Modifica los datos de un socio existente mediante un DTO.")
 	@ApiResponses(value = { @ApiResponse(responseCode = "200", description = "Socio actualizado correctamente"),
 			@ApiResponse(responseCode = "404", description = "No se pudo actualizar porque el socio no existe") })
-
 	@PutMapping("/{id}")
 	public ResponseEntity<?> update(@Parameter(description = "ID del socio a actualizar") @PathVariable Long id,
 			@RequestBody MemberUpdateDTO member) {
@@ -77,7 +75,6 @@ public class MemberController {
 
 	@Operation(summary = "Crear nuevo socio", description = "Registra un nuevo socio en el sistema.")
 	@ApiResponse(responseCode = "201", description = "Socio creado con éxito")
-
 	@PostMapping
 	public ResponseEntity<?> create(@RequestBody Member member) {
 		Member newMember = service.save(member);
@@ -85,7 +82,6 @@ public class MemberController {
 	}
 
 	@Operation(summary = "Activar socio", description = "Cambia el estado del socio a ACTIVE.")
-
 	@PatchMapping("/{id}/set-active")
 	public ResponseEntity<?> setActive(@PathVariable Long id) {
 		Optional<Member> optMember = service.activate(id);
@@ -106,7 +102,6 @@ public class MemberController {
 	}
 
 	@Operation(summary = "Desactivar socio", description = "Cambia el estado del socio a INACTIVE.")
-
 	@PatchMapping("/{id}/set-inactive")
 	public ResponseEntity<?> setInactive(@PathVariable Long id) {
 		Optional<Member> optMember = service.deactivate(id);
@@ -117,7 +112,6 @@ public class MemberController {
 	}
 
 	@Operation(summary = "Marcar como deudor", description = "Cambia el estado del socio a DEBTOR.")
-
 	@PatchMapping("/{id}/set-debtor")
 	public ResponseEntity<?> setDebtor(@PathVariable Long id) {
 		Optional<Member> optMember = service.markAsDebtor(id);
@@ -130,7 +124,6 @@ public class MemberController {
 	@Operation(summary = "Consultar permiso de acceso (tiene el mes pagado)", description = "Endpoint clave para el Microservicio de Accesos. Verifica si el socio puede entrar.")
 	@ApiResponses(value = { @ApiResponse(responseCode = "200", description = "Estado de acceso verificado"),
 			@ApiResponse(responseCode = "404", description = "ID de socio no encontrado") })
-
 	@GetMapping("/{id}/access-status")
 	public ResponseEntity<?> getAccessStatus(@PathVariable Long id) {
 		Optional<AccessStatusDTO> access = service.checkAccessStatus(id);
@@ -143,7 +136,6 @@ public class MemberController {
 	}
 
 	@Operation(summary = "Filtrar por estado", description = "Devuelve una lista de socios filtrada por su estado (ACTIVE, INACTIVE, DEBTOR).")
-
 	@GetMapping("/search-status")
 	public ResponseEntity<List<Member>> findByStatus(@RequestParam MemberStatus status) {
 		List<Member> filteredList = service.findByStatus(status);
@@ -152,7 +144,6 @@ public class MemberController {
 	}
 
 	@Operation(summary = "Buscador por nombre completo", description = "Filtra socios por nombre y/o apellido de forma flexible.")
-
 	@GetMapping("/search")
 	public ResponseEntity<List<Member>> searchByFullName(@RequestParam(required = false) String firstName,
 			@RequestParam(required = false) String lastName) {
@@ -165,7 +156,6 @@ public class MemberController {
 	@Operation(summary = "Buscador de cumpleaños por mes", description = "Obtiene los socios que cumplen años en un mes específico (1-12).")
 	@ApiResponses(value = { @ApiResponse(responseCode = "200", description = "Búsqueda realizada"),
 			@ApiResponse(responseCode = "400", description = "Número de mes inválido (debe ser entre 1 y 12)") })
-
 	@GetMapping("/search-month")
 	public ResponseEntity<List<Member>> searchByMonth(@RequestParam int month) {
 
