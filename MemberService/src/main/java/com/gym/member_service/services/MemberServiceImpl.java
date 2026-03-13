@@ -32,6 +32,15 @@ public class MemberServiceImpl implements MemberService {
 
 	@Override
 	public Member save(Member member) {
+		// Para no crear el id hasta validar el atributo único
+		if (repository.existsByEmail(member.getEmail())) {
+			throw new IllegalArgumentException("El Email " + member.getEmail() + " ya existe en la base de datos.");
+		}
+
+		if (repository.existsByPhone(member.getPhone())) {
+			throw new IllegalArgumentException("El teléfono " + member.getPhone() + " ya existe en la base de datos.");
+		}
+
 		return repository.save(member);
 	}
 
