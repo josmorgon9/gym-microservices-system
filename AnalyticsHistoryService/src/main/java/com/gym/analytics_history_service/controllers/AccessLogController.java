@@ -4,6 +4,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,9 +26,9 @@ public class AccessLogController {
 	AccessLogServiceImpl service;
 
 	@GetMapping
-	public ResponseEntity<?> list() {
-		List<AccessLog> logs = service.findAll();
-		return ResponseEntity.ok(logs);
+	public ResponseEntity<?> list(Pageable pg) {
+		Page<AccessLog> page = service.findAllPaged(pg);
+		return ResponseEntity.ok(page);
 
 	}
 
