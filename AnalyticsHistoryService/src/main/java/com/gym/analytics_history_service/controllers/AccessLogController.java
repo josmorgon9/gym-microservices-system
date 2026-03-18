@@ -1,6 +1,6 @@
 package com.gym.analytics_history_service.controllers;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,14 +32,14 @@ public class AccessLogController {
 
 	}
 
-	@GetMapping("/date-hour")
-	public ResponseEntity<?> checkLogsDateHour(@RequestParam LocalDate date, @RequestParam int hour) {
+	@GetMapping("/date-minutes")
+	public ResponseEntity<?> checkLogsDateHour(@RequestParam LocalDateTime start, @RequestParam int minutes) {
 
-		if (hour < 0 || hour > 23) {
+		if (minutes < 0) {
 			return ResponseEntity.badRequest().build();
 		}
 
-		List<AccessLog> logs = service.findLogsByHour(date, hour);
+		List<AccessLog> logs = service.findLogsByTime(start, minutes);
 
 		return ResponseEntity.ok(logs);
 	}
@@ -48,6 +48,12 @@ public class AccessLogController {
 	public ResponseEntity<?> create(@RequestBody AccessLog log) {
 		AccessLog newLog = service.save(log);
 		return ResponseEntity.status(HttpStatus.CREATED).body(newLog);
+	}
+
+	@GetMapping("/todayByStatus")
+	public ResponseEntity<?> checkLogsTodayStatus(@RequestParam String status) {
+		List<AccessLog> logs = service.findLogsByStatusToday(status);
+		return ResponseEntity.ok(logs);
 	}
 
 }

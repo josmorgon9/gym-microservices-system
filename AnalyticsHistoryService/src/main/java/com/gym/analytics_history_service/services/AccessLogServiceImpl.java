@@ -1,6 +1,6 @@
 package com.gym.analytics_history_service.services;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,29 +19,30 @@ public class AccessLogServiceImpl {
 	AccessLogRepository repository;
 
 	public Page<AccessLog> findAllPaged(Pageable pg) {
-        return repository.findAll(pg);
-    }
+		return repository.findAll(pg);
+	}
 
-	public List<AccessLog> findLogsByHour(LocalDate date, int hour) {
-		List<AccessLog> logs = repository.findAll();
+	public List<AccessLog> findLogsByTime(LocalDateTime start, int minutes) {
 
-		List<AccessLog> filteredLogs = new ArrayList<>();
+		LocalDateTime end = start.plusMinutes(minutes);
 
-		for (AccessLog log : logs) {
-
-			LocalDate fechaLog = log.getTimestamp().toLocalDate();
-			int horaLog = log.getTimestamp().getHour();
-
-			if (fechaLog.equals(date) && horaLog == hour) {
-				filteredLogs.add(log);
-			}
-		}
-
-		return filteredLogs;
+		return repository.findByTimestampBetween(start, end);
 	}
 
 	public AccessLog save(AccessLog log) {
 		return repository.save(log);
+	}
+
+	public List<AccessLog> findLogsByStatusToday(String status) {
+		List<AccessLog> logsToday = repository.findByTimestampBetween(LocalDateTime.now().withHour(8),
+				LocalDateTime.now().withHour(22));
+		List<AccessLog> filteredLogs = new ArrayList<>();
+		for (AccessLog log : logsToday) {
+			if (log.getStatusAtMoment().equals(status)) {
+				filteredLogs.add(log);
+			}
+		}
+		return filteredLogs;
 	}
 
 }

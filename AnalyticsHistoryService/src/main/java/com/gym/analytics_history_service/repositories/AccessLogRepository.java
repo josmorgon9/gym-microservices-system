@@ -1,9 +1,14 @@
 package com.gym.analytics_history_service.repositories;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
 import org.springframework.data.mongodb.repository.MongoRepository;
 
 import com.gym.analytics_history_service.models.AccessLog;
 
 public interface AccessLogRepository extends MongoRepository<AccessLog, String> {
+
+	List<AccessLog> findByTimestampBetween(LocalDateTime start, LocalDateTime end);
 
 }
