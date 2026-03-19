@@ -51,7 +51,7 @@ public class AccessLogController {
 	}
 
 	@GetMapping("/todayByStatus")
-	public ResponseEntity<?> checkLogsTodayStatus(@RequestParam String status) {
+	public ResponseEntity<?> searchLogsTodayStatus(@RequestParam String status) {
 		List<AccessLog> logs = service.findLogsByStatusToday(status);
 		return ResponseEntity.ok(logs);
 	}

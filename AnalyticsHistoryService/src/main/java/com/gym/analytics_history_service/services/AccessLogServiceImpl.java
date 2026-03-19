@@ -34,8 +34,8 @@ public class AccessLogServiceImpl {
 	}
 
 	public List<AccessLog> findLogsByStatusToday(String status) {
-		List<AccessLog> logsToday = repository.findByTimestampBetween(LocalDateTime.now().withHour(8),
-				LocalDateTime.now().withHour(22));
+		List<AccessLog> logsToday = repository.findByTimestampBetween(LocalDateTime.now().withHour(7).withMinute(45),
+				LocalDateTime.now().withHour(22).withMinute(16));
 		List<AccessLog> filteredLogs = new ArrayList<>();
 		for (AccessLog log : logsToday) {
 			if (log.getStatusAtMoment().equals(status)) {

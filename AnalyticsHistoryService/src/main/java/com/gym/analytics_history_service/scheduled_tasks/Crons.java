@@ -1,5 +1,6 @@
 package com.gym.analytics_history_service.scheduled_tasks;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
@@ -23,7 +24,7 @@ public class Crons {
 
 	// @Scheduled(fixedRate = 10000)
 	@Scheduled(cron = "0 45 21 * * *")
-	public void checkLogs() {
+	public void checkCorrectExit() {
 		log.info("Iniciando revisión automática de usuarios sin salida...");
 
 		List<AccessLog> logsToday = repository.findByTimestampBetween(LocalDateTime.now().withHour(8),
@@ -42,7 +43,29 @@ public class Crons {
 				repository.save(eventExit);
 				log.info("Evento de salida guardado en Mongo");
 			} else {
-				log.info("Todos los usuarios de hoy tienen eventro de entrada y de salida");
+				log.info("El usuario tiene eventro de entrada y de salida");
+			}
+		}
+	}
+
+	// @Scheduled(fixedRate = 10000)
+	// @Scheduled(cron = "0 30 10 * * *")
+	public void checkLastDate() {
+		log.info("Iniciando revisión automática de última visita...");
+
+		List<AccessLog> logs2weeks = repository.findByTimestampBetween(LocalDateTime.now().withHour(8).minusDays(14),
+				LocalDateTime.now().withHour(22).withMinute(16));
+		Map<Long, AccessLog> mpUsuarioLog = new HashMap<>();
+
+		for (AccessLog log : logs2weeks) {
+			mpUsuarioLog.put(log.getMemberId(), log);
+		}
+
+		for (AccessLog lastLog : mpUsuarioLog.values()) {
+			LocalDate lastDay = lastLog.getTimestamp().toLocalDate();
+			if (lastDay.until(LocalDate.now()).getDays() >= 7) {
+				log.info("El usuario " + lastLog.getFullName()
+						+ " lleva 7 días o más sin venir. Mandar correo/sms diciendole que lo echamos de menos");
 			}
 		}
 	}
