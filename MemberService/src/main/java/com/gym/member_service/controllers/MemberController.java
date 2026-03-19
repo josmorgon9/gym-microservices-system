@@ -1,5 +1,7 @@
 package com.gym.member_service.controllers;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -168,6 +170,24 @@ public class MemberController {
 		List<Member> filteredList = service.findByBirthMonth(month);
 
 		return ResponseEntity.ok(filteredList);
+	}
+
+	@Operation(summary = "Búsqueda de socio por parámetros")
+	@GetMapping("/search-params")
+	public ResponseEntity<?> search(@RequestParam(required = false) String firstName,
+			@RequestParam(required = false) String lastName, @RequestParam(required = false) LocalDate birthDate,
+			@RequestParam(required = false) String email, @RequestParam(required = false) String phone,
+			@RequestParam(required = false) String address, @RequestParam(required = false) MemberStatus status,
+			@RequestParam(required = false) LocalDateTime createdAt,
+			@RequestParam(required = false) LocalDate lastPaymentDate,
+			@RequestParam(required = false) LocalDate expirationDate) {
+		Optional<Member> memberFound = service.findByParams(firstName, lastName, birthDate, email, phone, address,
+				status, createdAt, lastPaymentDate, expirationDate);
+		if (memberFound.isPresent()) {
+			return ResponseEntity.ok(memberFound);
+		}
+		return ResponseEntity.notFound().build();
+
 	}
 
 }

@@ -1,6 +1,7 @@
 package com.gym.member_service.services;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -139,17 +140,7 @@ public class MemberServiceImpl implements MemberService {
 
 	@Override
 	public List<Member> findByStatus(MemberStatus status) {
-
-		List<Member> allMembers = (List<Member>) repository.findAll();
-		List<Member> filteredMembers = new ArrayList<>();
-
-		for (Member m : allMembers) {
-			if (m.getStatus().equals(status)) {
-				filteredMembers.add(m);
-			}
-		}
-
-		return filteredMembers;
+		return repository.findByStatus(status);
 	}
 
 	@Override
@@ -211,6 +202,35 @@ public class MemberServiceImpl implements MemberService {
 				}
 			}
 		}
+	}
+
+	@Override
+	public Optional<Member> findByParams(String firstName, String lastName, LocalDate birthDate, String email,
+			String phone, String address, MemberStatus status, LocalDateTime createdAt, LocalDate lastPaymentDate,
+			LocalDate expirationDate) {
+
+		List<Member> allMembers = (List<Member>) repository.findAll();
+
+		for (Member m : allMembers) {
+			if ((firstName == null
+					|| (m.getFirstName() != null && m.getFirstName().toLowerCase().contains(firstName.toLowerCase())))
+					&& (lastName == null || (m.getLastName() != null
+							&& m.getLastName().toLowerCase().contains(lastName.toLowerCase())))
+					&& (birthDate == null || birthDate.equals(m.getBirthDate()))
+					&& (email == null || (m.getEmail() != null && m.getEmail().equalsIgnoreCase(email)))
+					&& (phone == null || phone.equals(m.getPhone()))
+					&& (address == null
+							|| (m.getAddress() != null && m.getAddress().toLowerCase().contains(address.toLowerCase())))
+					&& (status == null || status.equals(m.getStatus()))
+					&& (createdAt == null || createdAt.equals(m.getCreatedAt()))
+					&& (lastPaymentDate == null || lastPaymentDate.equals(m.getLastPaymentDate()))
+					&& (expirationDate == null || expirationDate.equals(m.getExpirationDate()))) {
+
+				return Optional.of(m);
+			}
+		}
+
+		return Optional.empty();
 	}
 
 }
