@@ -26,7 +26,7 @@ public class AccessLogServiceImpl {
 
 		LocalDateTime end = start.plusMinutes(minutes);
 
-		return repository.findByTimestampBetween(start, end);
+		return repository.findByTimestampBetweenOrderByTimestampAsc(start, end);
 	}
 
 	public AccessLog save(AccessLog log) {
@@ -34,7 +34,7 @@ public class AccessLogServiceImpl {
 	}
 
 	public List<AccessLog> findLogsByStatusToday(String status) {
-		List<AccessLog> logsToday = repository.findByTimestampBetween(LocalDateTime.now().withHour(7).withMinute(45),
+		List<AccessLog> logsToday = repository.findByTimestampBetweenOrderByTimestampAsc(LocalDateTime.now().withHour(7).withMinute(45),
 				LocalDateTime.now().withHour(22).withMinute(16));
 		List<AccessLog> filteredLogs = new ArrayList<>();
 		for (AccessLog log : logsToday) {

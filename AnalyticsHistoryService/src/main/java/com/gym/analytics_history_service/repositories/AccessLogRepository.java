@@ -9,6 +9,6 @@ import com.gym.analytics_history_service.models.AccessLog;
 
 public interface AccessLogRepository extends MongoRepository<AccessLog, String> {
 
-	List<AccessLog> findByTimestampBetween(LocalDateTime start, LocalDateTime end);
+	List<AccessLog> findByTimestampBetweenOrderByTimestampAsc(LocalDateTime start, LocalDateTime end);
 
 }
