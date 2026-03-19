@@ -3,6 +3,9 @@ package com.gym.member_service.services;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 import com.gym.member_service.dto.AccessStatusDTO;
 import com.gym.member_service.dto.MemberUpdateDTO;
 import com.gym.member_service.models.Member;
@@ -10,7 +13,7 @@ import com.gym.member_service.models.MemberStatus;
 
 public interface MemberService {
 
-	List<Member> findAll();
+	Page<Member> findAll(Pageable pg);
 
 	Member save(Member member);
 
@@ -29,10 +32,10 @@ public interface MemberService {
 	List<Member> findByStatus(MemberStatus status);
 
 	List<Member> findByFullName(String firstName, String lastName);
-	
+
 	List<Member> findByBirthMonth(int month);
-	
+
 	Optional<Member> renewSubscription(Long id);
-    
+
 	void checkSubscriptions();
 }

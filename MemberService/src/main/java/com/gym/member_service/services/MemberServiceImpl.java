@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -25,8 +27,8 @@ public class MemberServiceImpl implements MemberService {
 	private MemberRepository repository;
 
 	@Override
-	public List<Member> findAll() {
-		List<Member> members = (List<Member>) repository.findAll();
+	public Page<Member> findAll(Pageable pg) {
+		Page<Member> members = repository.findAll(pg);
 		return members;
 	}
 
@@ -192,7 +194,7 @@ public class MemberServiceImpl implements MemberService {
 	}
 
 	// @Scheduled(fixedRate = 10000)
-	// Interesa hacer un  paquete solo de crons
+	// Interesa hacer un paquete solo de crons
 	@Scheduled(cron = "0 45 7 * * *")
 	public void checkSubscriptions() {
 		log.info("Iniciando revisión automática de pagos...");

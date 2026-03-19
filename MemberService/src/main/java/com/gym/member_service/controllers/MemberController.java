@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -40,8 +42,8 @@ public class MemberController {
 	@ApiResponse(responseCode = "200", description = "Lista obtenida con éxito")
 	// Dar de x cantidad en x (pej 50)
 	@GetMapping
-	public ResponseEntity<?> list() {
-		List<Member> members = service.findAll();
+	public ResponseEntity<?> list(Pageable pg) {
+		Page<Member> members = service.findAll(pg);
 		return ResponseEntity.ok(members);
 	}
 
