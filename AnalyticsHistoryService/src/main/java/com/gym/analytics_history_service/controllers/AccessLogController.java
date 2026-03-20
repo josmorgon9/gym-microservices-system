@@ -1,5 +1,6 @@
 package com.gym.analytics_history_service.controllers;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.gym.analytics_history_service.dtos.HourPersonsDTO;
 import com.gym.analytics_history_service.models.AccessLog;
 import com.gym.analytics_history_service.services.AccessLogServiceImpl;
 
@@ -54,6 +56,17 @@ public class AccessLogController {
 	public ResponseEntity<?> searchLogsTodayStatus(@RequestParam String status) {
 		List<AccessLog> logs = service.findLogsByStatusToday(status);
 		return ResponseEntity.ok(logs);
+	}
+
+	@GetMapping("/logsByHour")
+	public ResponseEntity<?> logsByHour(@RequestParam LocalDate start, LocalDate end) {
+		List<HourPersonsDTO> res = service.getPeakHours(start, end);
+		return ResponseEntity.ok(res);
+	}
+
+	@GetMapping("/currentPersons")
+	public ResponseEntity<?> currentPersons() {
+		return ResponseEntity.ok(service.getCurrentPersons());
 	}
 
 }

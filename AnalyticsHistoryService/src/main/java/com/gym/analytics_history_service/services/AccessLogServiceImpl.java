@@ -1,14 +1,21 @@
 package com.gym.analytics_history_service.services;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import com.gym.analytics_history_service.dtos.HourPersonsDTO;
 import com.gym.analytics_history_service.models.AccessLog;
 import com.gym.analytics_history_service.repositories.AccessLogRepository;
 
@@ -34,8 +41,8 @@ public class AccessLogServiceImpl {
 	}
 
 	public List<AccessLog> findLogsByStatusToday(String status) {
-		List<AccessLog> logsToday = repository.findByTimestampBetweenOrderByTimestampAsc(LocalDateTime.now().withHour(7).withMinute(45),
-				LocalDateTime.now().withHour(22).withMinute(16));
+		List<AccessLog> logsToday = repository.findByTimestampBetweenOrderByTimestampAsc(
+				LocalDateTime.now().withHour(7).withMinute(45), LocalDateTime.now().withHour(22).withMinute(16));
 		List<AccessLog> filteredLogs = new ArrayList<>();
 		for (AccessLog log : logsToday) {
 			if (log.getStatusAtMoment().equals(status)) {
@@ -43,6 +50,68 @@ public class AccessLogServiceImpl {
 			}
 		}
 		return filteredLogs;
+	}
+
+	public List<HourPersonsDTO> getPeakHours(LocalDate start, LocalDate end) {
+		// 1. Cargamos los logs entre las dos fechas
+		List<AccessLog> logs = repository.findByTimestampBetweenOrderByTimestampAsc(start.atStartOfDay(),
+				end.atTime(23, 59, 59));
+
+		// 2. Map: La clave es la hora, el valor es el total de personas
+		Map<Integer, Long> counter = new HashMap<>();
+
+		// 3. Bucle FOR: Vamos anotando cada log en el mapa (no están todas las 24
+		// horas, solo las que esten en los logs)
+		for (AccessLog log : logs) {
+			int hora = log.getTimestamp().getHour();
+
+			// getOrDefault busca la hora. Si no existe ponemos el contador a 0, para
+			// posteriormente sumar 1
+			long totalActual = counter.getOrDefault(hora, 0L);
+			// Tenemos en cuenta solo los eventos de entrada, puesto que a la hora de poner
+			// más entrenadores nos interesa saber las horas a la que llegan (y hay) más
+			// usuarios. La salida es irrelevante
+			if (log.getEventType().equals("ENTRY")) {
+				counter.put(hora, totalActual + 1);
+			}
+		}
+
+		// 4. Creamos la lista final de DTOs recorriendo las 24 horas del día
+		List<HourPersonsDTO> res = new ArrayList<>();
+
+		for (int i = 0; i < 24; i++) {
+			HourPersonsDTO dto = new HourPersonsDTO();
+
+			dto.setHour(LocalTime.of(i, 0));
+
+			// Sacamos el total del mapa. Si la hora no tiene logs, ponemos 0 para que no
+			// aparezca null
+			dto.setPersons(counter.getOrDefault(i, 0L));
+
+			res.add(dto);
+		}
+
+		return res;
+	}
+
+	public String getCurrentPersons() {
+		// Lo normal es que nadie esté 4h o más dentro del gimnasio, procesamos menos
+		// logs al limitar las horas
+		LocalDateTime before = LocalDateTime.now().minusHours(4);
+
+		List<AccessLog> recentLogs = repository.findByTimestampBetweenOrderByTimestampAsc(before, LocalDateTime.now());
+
+		Set<Long> personsInside = new HashSet<>();
+
+		for (AccessLog log : recentLogs) {
+			if (log.getEventType().equals("ENTRY")) {
+				personsInside.add(log.getMemberId());
+			} else if (log.getEventType().equals("EXIT")) {
+				personsInside.remove(log.getMemberId());
+			}
+		}
+
+		return "Actualmente en el gimnasio hay " + personsInside.size() + " personas.";
 	}
 
 }
