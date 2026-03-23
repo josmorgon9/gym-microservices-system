@@ -95,6 +95,7 @@ public class MemberServiceImpl implements MemberService {
 		return optMem;
 	}
 
+	// Unir las 2 funciones
 	@Override
 	public Optional<Member> deactivate(Long id) {
 		Optional<Member> optMem = repository.findById(id);
@@ -207,7 +208,7 @@ public class MemberServiceImpl implements MemberService {
 	@Override
 	public Optional<Member> findByParams(String firstName, String lastName, LocalDate birthDate, String email,
 			String phone, String address, MemberStatus status, LocalDateTime createdAt, LocalDate lastPaymentDate,
-			LocalDate expirationDate) {
+			LocalDate expirationDate) { // objeto busqueda como parametros y devolver una lista de miembros
 
 		List<Member> allMembers = (List<Member>) repository.findAll();
 

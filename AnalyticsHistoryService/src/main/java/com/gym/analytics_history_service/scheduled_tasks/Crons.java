@@ -34,7 +34,7 @@ public class Crons {
 			mpUsuarioLog.put(log.getMemberId(), log);
 		}
 		for (AccessLog lastLog : mpUsuarioLog.values()) {
-			if (lastLog.getEventType().equals("ENTRY")) {
+			if ("ENTRY".equals(lastLog.getEventType())) {
 				log.info("Usuario sin salida: " + lastLog.getFullName());
 				AccessLog eventExit = AccessLog.builder().fullName(lastLog.getFullName()).eventType("EXIT sin torno")
 						.canAccess(lastLog.isCanAccess()).memberId(lastLog.getMemberId())
@@ -53,6 +53,7 @@ public class Crons {
 	public void checkLastDate() {
 		log.info("Iniciando revisión automática de última visita...");
 
+		// variable LocalDateTime.now
 		List<AccessLog> logs2weeks = repository.findByTimestampBetweenOrderByTimestampAsc(
 				LocalDateTime.now().withHour(8).minusDays(14), LocalDateTime.now().withHour(22).withMinute(16));
 		Map<Long, AccessLog> mpUsuarioLog = new HashMap<>();

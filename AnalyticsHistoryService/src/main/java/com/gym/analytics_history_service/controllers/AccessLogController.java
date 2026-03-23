@@ -20,13 +20,18 @@ import com.gym.analytics_history_service.dtos.HourPersonsDTO;
 import com.gym.analytics_history_service.models.AccessLog;
 import com.gym.analytics_history_service.services.AccessLogServiceImpl;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 @RestController
 @RequestMapping("/api/v0/access-logs")
+@Tag(name = "Analítica e Historial", description = "API para la gestión de logs de acceso y reportes del gimnasio")
 public class AccessLogController {
 
 	@Autowired
 	AccessLogServiceImpl service;
 
+	@Operation(summary = "Listar logs", description = "Obtiene una lista (Page) de todos los logs de acceso registrados en MongoDB.")
 	@GetMapping
 	public ResponseEntity<?> list(Pageable pg) {
 		Page<AccessLog> page = service.findAllPaged(pg);
