@@ -21,6 +21,8 @@ import com.gym.analytics_history_service.models.AccessLog;
 import com.gym.analytics_history_service.services.AccessLogServiceImpl;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
@@ -39,6 +41,9 @@ public class AccessLogController {
 
 	}
 
+	@Operation(summary = "Consultar logs por abanicos de tiempo", description = "Busca logs a partir de una fecha específica y un rango de minutos hacia adelante.")
+	@ApiResponses(value = { @ApiResponse(responseCode = "200", description = "Logs encontrados correctamente"),
+			@ApiResponse(responseCode = "400", description = "Parámetros de entrada inválidos (minutos negativos)") })
 	@GetMapping("/date-minutes")
 	public ResponseEntity<?> checkLogsDateHour(@RequestParam LocalDateTime start, @RequestParam int minutes) {
 
@@ -51,24 +56,33 @@ public class AccessLogController {
 		return ResponseEntity.ok(logs);
 	}
 
+	@Operation(summary = "Crear nuevo log", description = "Registra un evento de entrada o salida en Mongo.")
+	@ApiResponses(value = { @ApiResponse(responseCode = "201", description = "Log creado exitosamente"),
+			@ApiResponse(responseCode = "400", description = "Error en el formato del log enviado") })
 	@PostMapping
 	public ResponseEntity<?> create(@RequestBody AccessLog log) {
 		AccessLog newLog = service.save(log);
 		return ResponseEntity.status(HttpStatus.CREATED).body(newLog);
 	}
 
+	@Operation(summary = "Logs de hoy por estado", description = "Obtiene los accesos del día actual filtrando por ENTRY o EXIT.")
+	@ApiResponse(responseCode = "200", description = "Lista de hoy obtenida correctamente")
 	@GetMapping("/todayByStatus")
 	public ResponseEntity<?> searchLogsTodayStatus(@RequestParam String status) {
 		List<AccessLog> logs = service.findLogsByStatusToday(status);
 		return ResponseEntity.ok(logs);
 	}
 
+	@Operation(summary = "Datos de hora - personas para futura gráfica", description = "Calcula la cantidad de personas que entraron por cada hora del día en un rango de fechas.")
+	@ApiResponse(responseCode = "200", description = "Análisis de horas generado con éxito")
 	@GetMapping("/logsByHour")
 	public ResponseEntity<?> logsByHour(@RequestParam LocalDate start, LocalDate end) {
 		List<HourPersonsDTO> res = service.getPeakHours(start, end);
 		return ResponseEntity.ok(res);
 	}
 
+	@Operation(summary = "Consultar aforo actual", description = "Devuelve un mensaje con el número de personas que se encuentran dentro del gimnasio ahora mismo.")
+	@ApiResponse(responseCode = "200", description = "Aforo calculado correctamente")
 	@GetMapping("/currentPersons")
 	public ResponseEntity<?> currentPersons() {
 		return ResponseEntity.ok(service.getCurrentPersons());
