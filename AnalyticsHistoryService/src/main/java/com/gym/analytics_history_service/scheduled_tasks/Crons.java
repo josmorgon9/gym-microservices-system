@@ -27,8 +27,10 @@ public class Crons {
 	public void checkCorrectExit() {
 		log.info("Iniciando revisión automática de usuarios sin salida...");
 
-		List<AccessLog> logsToday = repository.findByTimestampBetweenOrderByTimestampAsc(
-				LocalDateTime.now().withHour(8), LocalDateTime.now().withHour(22).withMinute(16));
+		LocalDateTime now = LocalDateTime.now();
+
+		List<AccessLog> logsToday = repository.findByTimestampBetweenOrderByTimestampAsc(now.withHour(8),
+				now.withHour(22).withMinute(16));
 		Map<Long, AccessLog> mpUsuarioLog = new HashMap<>();
 		for (AccessLog log : logsToday) {
 			mpUsuarioLog.put(log.getMemberId(), log);
@@ -52,10 +54,9 @@ public class Crons {
 	// @Scheduled(cron = "0 30 10 * * *")
 	public void checkLastDate() {
 		log.info("Iniciando revisión automática de última visita...");
-
-		// variable LocalDateTime.now
-		List<AccessLog> logs2weeks = repository.findByTimestampBetweenOrderByTimestampAsc(
-				LocalDateTime.now().withHour(8).minusDays(14), LocalDateTime.now().withHour(22).withMinute(16));
+		LocalDateTime now = LocalDateTime.now();
+		List<AccessLog> logs2weeks = repository.findByTimestampBetweenOrderByTimestampAsc(now.withHour(8).minusDays(14),
+				now.withHour(22).withMinute(16));
 		Map<Long, AccessLog> mpUsuarioLog = new HashMap<>();
 
 		for (AccessLog log : logs2weeks) {

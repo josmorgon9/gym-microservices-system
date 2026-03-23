@@ -41,8 +41,9 @@ public class AccessLogServiceImpl {
 	}
 
 	public List<AccessLog> findLogsByStatusToday(String status) {
-		List<AccessLog> logsToday = repository.findByTimestampBetweenOrderByTimestampAsc(
-				LocalDateTime.now().withHour(7).withMinute(45), LocalDateTime.now().withHour(22).withMinute(16));
+		LocalDateTime now = LocalDateTime.now();
+		List<AccessLog> logsToday = repository.findByTimestampBetweenOrderByTimestampAsc(now.withHour(7).withMinute(45),
+				now.withHour(22).withMinute(16));
 		List<AccessLog> filteredLogs = new ArrayList<>();
 		for (AccessLog log : logsToday) {
 			if (log.getStatusAtMoment().equals(status)) {
@@ -97,9 +98,12 @@ public class AccessLogServiceImpl {
 	public String getCurrentPersons() {
 		// Lo normal es que nadie esté 4h o más dentro del gimnasio, procesamos menos
 		// logs al limitar las horas
-		LocalDateTime before = LocalDateTime.now().minusHours(4);
 
-		List<AccessLog> recentLogs = repository.findByTimestampBetweenOrderByTimestampAsc(before, LocalDateTime.now());
+		LocalDateTime now = LocalDateTime.now();
+
+		LocalDateTime before = now.minusHours(4);
+
+		List<AccessLog> recentLogs = repository.findByTimestampBetweenOrderByTimestampAsc(before, now);
 
 		Set<Long> personsInside = new HashSet<>();
 

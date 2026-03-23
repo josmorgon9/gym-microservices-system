@@ -190,4 +190,13 @@ public class MemberController {
 
 	}
 
+	@PatchMapping("/{id}/set-status")
+	public ResponseEntity<?> setStatus(@PathVariable Long id, MemberStatus status) {
+		Optional<Member> optMember = service.updateStatus(id, status);
+		if (optMember.isPresent()) {
+			return ResponseEntity.ok(optMember.get());
+		}
+		return ResponseEntity.notFound().build();
+	}
+
 }

@@ -49,8 +49,7 @@ public class MemberServiceImpl implements MemberService {
 
 	@Override
 	public Optional<Member> findById(Long id) {
-		Optional<Member> optMember = repository.findById(id);
-		return optMember;
+		return repository.findById(id);
 	}
 
 	@Override
@@ -121,6 +120,34 @@ public class MemberServiceImpl implements MemberService {
 	}
 
 	@Override
+	public Optional<Member> updateStatus(Long id, MemberStatus status) {
+		Optional<Member> optMem = repository.findById(id);
+
+		if (optMem.isPresent()) {
+			Member memberDb = optMem.get();
+			memberDb.setStatus(status);
+			Member updatedMember = repository.save(memberDb);
+			return Optional.of(updatedMember);
+		}
+
+		return optMem;
+	}
+	
+	@Override
+	public Optional<Member> renewSubscription(Long id) {
+		Optional<Member> optMem = repository.findById(id);
+		if (optMem.isPresent()) {
+			Member memberDb = optMem.get();
+			memberDb.setStatus(MemberStatus.ACTIVE);
+			memberDb.setLastPaymentDate(LocalDate.now());
+			memberDb.setExpirationDate(LocalDate.now().plusMonths(1));
+			Member updatedMember = repository.save(memberDb);
+			return Optional.of(updatedMember);
+		}
+		return Optional.empty();
+	}
+
+	@Override
 	public Optional<AccessStatusDTO> checkAccessStatus(Long id) {
 		Optional<Member> optMem = repository.findById(id);
 		if (optMem.isPresent()) {
@@ -171,19 +198,7 @@ public class MemberServiceImpl implements MemberService {
 		return filteredMembers;
 	}
 
-	@Override
-	public Optional<Member> renewSubscription(Long id) {
-		Optional<Member> optMem = repository.findById(id);
-		if (optMem.isPresent()) {
-			Member memberDb = optMem.get();
-			memberDb.setStatus(MemberStatus.ACTIVE);
-			memberDb.setLastPaymentDate(LocalDate.now());
-			memberDb.setExpirationDate(LocalDate.now().plusMonths(1));
-			Member updatedMember = repository.save(memberDb);
-			return Optional.of(updatedMember);
-		}
-		return Optional.empty();
-	}
+
 
 	// @Scheduled(fixedRate = 10000)
 	// Interesa hacer un paquete solo de crons

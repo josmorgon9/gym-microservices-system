@@ -29,6 +29,8 @@ public interface MemberService {
 	Optional<Member> deactivate(Long id);
 
 	Optional<Member> markAsDebtor(Long id);
+	
+	Optional<Member> updateStatus(Long id, MemberStatus status);
 
 	Optional<AccessStatusDTO> checkAccessStatus(Long id);
 
