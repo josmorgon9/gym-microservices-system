@@ -84,7 +84,7 @@ public class AccessLogServiceImpl {
 
 			dto.setHour(LocalTime.of(i, 0));
 
-			// Sacamos el total del mapa. Si la hora no tiene logs, ponemos 0 para que no
+			// Sacamos el total del counter. Si la hora no tiene logs, ponemos 0 para que no
 			// aparezca null
 			dto.setPersons(counter.getOrDefault(i, 0L));
 

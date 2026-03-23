@@ -12,6 +12,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.NotNull;
@@ -57,6 +58,10 @@ public class Member {
 	@NotNull
 	private LocalDate expirationDate;
 
+	private LocalDateTime updatedAt;
+
+	private String updatedBy;
+
 	@PrePersist
 	private void whenCreate() {
 		if (this.createdAt == null) {
@@ -70,6 +75,16 @@ public class Member {
 		}
 		if (this.expirationDate == null) {
 			this.expirationDate = LocalDate.now().plusMonths(1);
+		}
+	}
+
+	@PreUpdate
+	public void whenUpdate() {
+		if (this.updatedAt == null) {
+			this.updatedAt = LocalDateTime.now();
+		}
+		if (this.updatedBy == null) {
+			this.updatedBy = "GYM_OWNER";
 		}
 	}
 
