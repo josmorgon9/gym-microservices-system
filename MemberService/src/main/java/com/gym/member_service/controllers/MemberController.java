@@ -85,46 +85,6 @@ public class MemberController {
 		return ResponseEntity.status(HttpStatus.CREATED).body(newMember);
 	}
 
-	@Operation(summary = "Activar socio", description = "Cambia el estado del socio a ACTIVE.")
-	@PatchMapping("/{id}/set-active")
-	public ResponseEntity<?> setActive(@PathVariable Long id) {
-		Optional<Member> optMember = service.activate(id);
-		if (optMember.isPresent()) {
-			return ResponseEntity.ok(optMember.get());
-		}
-		return ResponseEntity.notFound().build();
-	}
-
-	@Operation(summary = "Registrar pago de cuota", description = "Actualiza la fecha de vencimiento a 1 mes desde hoy y activa al socio.")
-	@PatchMapping("/{id}/pay")
-	public ResponseEntity<?> registerPayment(@PathVariable Long id) {
-		Optional<Member> optMember = service.renewSubscription(id);
-		if (optMember.isPresent()) {
-			return ResponseEntity.ok(optMember.get());
-		}
-		return ResponseEntity.notFound().build();
-	}
-
-	@Operation(summary = "Desactivar socio", description = "Cambia el estado del socio a INACTIVE.")
-	@PatchMapping("/{id}/set-inactive")
-	public ResponseEntity<?> setInactive(@PathVariable Long id) {
-		Optional<Member> optMember = service.deactivate(id);
-		if (optMember.isPresent()) {
-			return ResponseEntity.ok(optMember.get());
-		}
-		return ResponseEntity.notFound().build();
-	}
-
-	@Operation(summary = "Marcar como deudor", description = "Cambia el estado del socio a DEBTOR.")
-	@PatchMapping("/{id}/set-debtor")
-	public ResponseEntity<?> setDebtor(@PathVariable Long id) {
-		Optional<Member> optMember = service.markAsDebtor(id);
-		if (optMember.isPresent()) {
-			return ResponseEntity.ok(optMember.get());
-		}
-		return ResponseEntity.notFound().build();
-	}
-
 	@Operation(summary = "Consultar permiso de acceso (tiene el mes pagado)", description = "Endpoint clave para el Microservicio de Accesos. Verifica si el socio puede entrar.")
 	@ApiResponses(value = { @ApiResponse(responseCode = "200", description = "Estado de acceso verificado"),
 			@ApiResponse(responseCode = "404", description = "ID de socio no encontrado") })
@@ -190,8 +150,9 @@ public class MemberController {
 
 	}
 
-	@PatchMapping("/{id}/set-status")
-	public ResponseEntity<?> setStatus(@PathVariable Long id, MemberStatus status) {
+	@Operation(summary = "Cambiar el estado del usuario", description = "Actualiza el estado, en caso de que sea una activación (pago de cuota) actualiza la fecha de vencimiento a 1 mes desde hoy y activa al socio.")
+	@PatchMapping("/{id}/set-status/{status}")
+	public ResponseEntity<?> setStatus(@PathVariable Long id, @PathVariable MemberStatus status) {
 		Optional<Member> optMember = service.updateStatus(id, status);
 		if (optMember.isPresent()) {
 			return ResponseEntity.ok(optMember.get());

@@ -11,6 +11,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.gym.member_service.dto.AccessStatusDTO;
 import com.gym.member_service.dto.MemberUpdateDTO;
@@ -21,6 +22,7 @@ import com.gym.member_service.repositories.MemberRepository;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
+@Transactional
 @Slf4j
 public class MemberServiceImpl implements MemberService {
 
@@ -75,6 +77,8 @@ public class MemberServiceImpl implements MemberService {
 			if (memberDTO.getAddress() != null) {
 				memberDb.setAddress(memberDTO.getAddress());
 			}
+			memberDb.setUpdatedAt(LocalDateTime.now());
+			memberDb.setUpdatedBy("GYM_OWNER");
 			Member updatedMember = repository.save(memberDb);
 			return Optional.of(updatedMember);
 
@@ -83,56 +87,23 @@ public class MemberServiceImpl implements MemberService {
 	}
 
 	@Override
-	public Optional<Member> activate(Long id) {
-		Optional<Member> optMem = repository.findById(id);
-		if (optMem.isPresent()) {
-			Member memberDb = optMem.get();
-			memberDb.setStatus(MemberStatus.ACTIVE);
-			Member updatedMember = repository.save(memberDb);
-			return Optional.of(updatedMember);
-		}
-		return optMem;
-	}
-
-	// Unir las 2 funciones
-	@Override
-	public Optional<Member> deactivate(Long id) {
-		Optional<Member> optMem = repository.findById(id);
-		if (optMem.isPresent()) {
-			Member memberDb = optMem.get();
-			memberDb.setStatus(MemberStatus.INACTIVE);
-			Member updatedMember = repository.save(memberDb);
-			return Optional.of(updatedMember);
-		}
-		return optMem;
-	}
-
-	@Override
-	public Optional<Member> markAsDebtor(Long id) {
-		Optional<Member> optMem = repository.findById(id);
-		if (optMem.isPresent()) {
-			Member memberDb = optMem.get();
-			memberDb.setStatus(MemberStatus.DEBTOR);
-			Member updatedMember = repository.save(memberDb);
-			return Optional.of(updatedMember);
-		}
-		return optMem;
-	}
-
-	@Override
 	public Optional<Member> updateStatus(Long id, MemberStatus status) {
 		Optional<Member> optMem = repository.findById(id);
-
 		if (optMem.isPresent()) {
 			Member memberDb = optMem.get();
 			memberDb.setStatus(status);
+			if (status.equals(MemberStatus.ACTIVE)) {
+				memberDb.setLastPaymentDate(LocalDate.now());
+				memberDb.setExpirationDate(LocalDate.now().plusMonths(1));
+			}
+			memberDb.setUpdatedAt(LocalDateTime.now());
+			memberDb.setUpdatedBy("GYM_OWNER");
 			Member updatedMember = repository.save(memberDb);
 			return Optional.of(updatedMember);
 		}
-
 		return optMem;
 	}
-	
+
 	@Override
 	public Optional<Member> renewSubscription(Long id) {
 		Optional<Member> optMem = repository.findById(id);
@@ -197,8 +168,6 @@ public class MemberServiceImpl implements MemberService {
 		}
 		return filteredMembers;
 	}
-
-
 
 	// @Scheduled(fixedRate = 10000)
 	// Interesa hacer un paquete solo de crons

@@ -23,12 +23,6 @@ public interface MemberService {
 	Optional<Member> findById(Long id);
 
 	Optional<Member> update(Long id, MemberUpdateDTO member);
-
-	Optional<Member> activate(Long id);
-
-	Optional<Member> deactivate(Long id);
-
-	Optional<Member> markAsDebtor(Long id);
 	
 	Optional<Member> updateStatus(Long id, MemberStatus status);
 
