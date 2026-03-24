@@ -55,8 +55,8 @@ public class Crons {
 	public void checkLastDate() {
 		log.info("Iniciando revisión automática de última visita...");
 		LocalDateTime now = LocalDateTime.now();
-		List<AccessLog> logs2weeks = repository.findByTimestampBetweenOrderByTimestampAsc(now.withHour(8).minusDays(14),
-				now.withHour(22).withMinute(16));
+		List<AccessLog> logs2weeks = repository.findByTimestampBetweenAndEventTypeAndStatusAtMomentOrderByTimestampAsc(
+				now.withHour(8).minusDays(14), now.withHour(22).withMinute(16), "EXIT", "ACTIVE");
 		Map<Long, AccessLog> mpUsuarioLog = new HashMap<>();
 
 		for (AccessLog log : logs2weeks) {
