@@ -4,9 +4,11 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -21,6 +23,9 @@ public class Crons {
 
 	@Autowired
 	AccessLogRepository repository;
+
+	@Autowired
+	private MessageSource messageSource;
 
 	// @Scheduled(fixedRate = 10000)
 	@Scheduled(cron = "0 45 21 * * *")
@@ -66,8 +71,11 @@ public class Crons {
 		for (AccessLog lastLog : mpUsuarioLog.values()) {
 			LocalDate lastDay = lastLog.getTimestamp().toLocalDate();
 			if (lastDay.until(LocalDate.now()).getDays() >= 7) {
-				log.info("El usuario " + lastLog.getFullName()
-						+ " lleva 7 días o más sin venir. Mandar correo/sms diciendole que lo echamos de menos");
+				// Traduccion
+				String mensaje = messageSource.getMessage("usuario.ausente", new Object[] { lastLog.getFullName() },
+						Locale.ROOT);
+
+				log.info(mensaje);
 			}
 		}
 	}
