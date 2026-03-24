@@ -85,11 +85,11 @@ public class AccessLogController {
 		return ResponseEntity.badRequest().build();
 	}
 
-	@Operation(summary = "Datos de hora - personas para futura gráfica", description = "Calcula la cantidad de personas que entraron por cada hora del día en un rango de fechas.")
+	@Operation(summary = "Datos de hora - personas para futura gráfica", description = "Calcula la cantidad de personas que entraron y estan activas por cada hora del día en un rango de fechas.")
 	@ApiResponse(responseCode = "200", description = "Análisis de horas generado con éxito")
 	@GetMapping("/logsByHour")
 	public ResponseEntity<?> logsByHour(@RequestParam LocalDate start, LocalDate end) {
-		List<HourPersonsDTO> res = service.getPeakHours(start, end);
+		List<HourPersonsDTO> res = service.getPeakHours(start, end, "ENTRY", "ACTIVE");
 		return ResponseEntity.ok(res);
 	}
 

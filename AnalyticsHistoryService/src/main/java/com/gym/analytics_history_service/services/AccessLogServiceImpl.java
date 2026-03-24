@@ -57,10 +57,11 @@ public class AccessLogServiceImpl {
 		return repository.findByEventType(event, pg);
 	}
 
-	public List<HourPersonsDTO> getPeakHours(LocalDate start, LocalDate end) {
-		// 1. Cargamos los logs entre las dos fechas
-		List<AccessLog> logs = repository.findByTimestampBetweenOrderByTimestampAsc(start.atStartOfDay(),
-				end.atTime(23, 59, 59));
+	public List<HourPersonsDTO> getPeakHours(LocalDate start, LocalDate end, String event, String status) {
+		// 1. Cargamos los logs entre las dos fechas, además de solo entradas y de
+		// miembros activos para cargar solo lo necesario
+		List<AccessLog> logs = repository.findByTimestampBetweenAndEventTypeAndStatusAtMomentOrderByTimestampAsc(
+				start.atStartOfDay(), end.atTime(23, 59, 59), event, status);
 
 		// 2. Map: La clave es la hora, el valor es el total de personas
 		Map<Integer, Long> counter = new HashMap<>();
@@ -76,9 +77,7 @@ public class AccessLogServiceImpl {
 			// Tenemos en cuenta solo los eventos de entrada, puesto que a la hora de poner
 			// más entrenadores nos interesa saber las horas a la que llegan (y hay) más
 			// usuarios. La salida es irrelevante
-			if (log.getEventType().equals("ENTRY")) {
-				counter.put(hora, totalActual + 1);
-			}
+			counter.put(hora, totalActual + 1);
 		}
 
 		// 4. Creamos la lista final de DTOs recorriendo las 24 horas del día
