@@ -117,17 +117,17 @@ public class MemberController {
 		return ResponseEntity.ok(filteredList);
 	}
 
-	@Operation(summary = "Buscador de cumpleaños por mes", description = "Obtiene los socios que cumplen años en un mes específico (1-12).")
+	@Operation(summary = "Buscador de cumpleaños por mes y estado", description = "Obtiene los socios que cumplen años en un mes específico (1-12) y tiene el estado elegido.")
 	@ApiResponses(value = { @ApiResponse(responseCode = "200", description = "Búsqueda realizada"),
 			@ApiResponse(responseCode = "400", description = "Número de mes inválido (debe ser entre 1 y 12)") })
-	@GetMapping("/search-month")
-	public ResponseEntity<List<Member>> searchByMonth(@RequestParam int month) {
+	@GetMapping("/search-month-status")
+	public ResponseEntity<List<Member>> searchByMonthStatus(@RequestParam int month, @RequestParam MemberStatus status) {
 
 		if (month < 1 || month > 12) {
 			return ResponseEntity.badRequest().build();
 		}
 
-		List<Member> filteredList = service.findByBirthMonth(month);
+		List<Member> filteredList = service.findByBirthMonthStatus(month, status);
 
 		return ResponseEntity.ok(filteredList);
 	}

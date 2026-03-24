@@ -13,7 +13,6 @@ import com.gym.member_service.dto.MemberUpdateDTO;
 import com.gym.member_service.models.Member;
 import com.gym.member_service.models.MemberStatus;
 
-
 public interface MemberService {
 
 	Page<Member> findAll(Pageable pg);
@@ -23,7 +22,7 @@ public interface MemberService {
 	Optional<Member> findById(Long id);
 
 	Optional<Member> update(Long id, MemberUpdateDTO member);
-	
+
 	Optional<Member> updateStatus(Long id, MemberStatus status);
 
 	Optional<AccessStatusDTO> checkAccessStatus(Long id);
@@ -32,9 +31,7 @@ public interface MemberService {
 
 	List<Member> findByFullName(String firstName, String lastName);
 
-	List<Member> findByBirthMonth(int month);
-
-	Optional<Member> renewSubscription(Long id);
+	List<Member> findByBirthMonthStatus(int month, MemberStatus status);
 
 	void checkSubscriptions();
 

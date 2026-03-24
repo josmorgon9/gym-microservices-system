@@ -105,20 +105,6 @@ public class MemberServiceImpl implements MemberService {
 	}
 
 	@Override
-	public Optional<Member> renewSubscription(Long id) {
-		Optional<Member> optMem = repository.findById(id);
-		if (optMem.isPresent()) {
-			Member memberDb = optMem.get();
-			memberDb.setStatus(MemberStatus.ACTIVE);
-			memberDb.setLastPaymentDate(LocalDate.now());
-			memberDb.setExpirationDate(LocalDate.now().plusMonths(1));
-			Member updatedMember = repository.save(memberDb);
-			return Optional.of(updatedMember);
-		}
-		return Optional.empty();
-	}
-
-	@Override
 	public Optional<AccessStatusDTO> checkAccessStatus(Long id) {
 		Optional<Member> optMem = repository.findById(id);
 		if (optMem.isPresent()) {
@@ -156,12 +142,12 @@ public class MemberServiceImpl implements MemberService {
 		return filteredMembers;
 	}
 
-	public List<Member> findByBirthMonth(int month) {
+	public List<Member> findByBirthMonthStatus(int month, MemberStatus status) {
 
-		List<Member> allMembers = (List<Member>) repository.findAll();
+		List<Member> allMembersStatus = (List<Member>) repository.findByStatus(status);
 		List<Member> filteredMembers = new ArrayList<>();
 
-		for (Member m : allMembers) {
+		for (Member m : allMembersStatus) {
 			if (m.getBirthDate() != null && m.getBirthDate().getMonthValue() == month) {
 				filteredMembers.add(m);
 			}
@@ -175,16 +161,17 @@ public class MemberServiceImpl implements MemberService {
 	public void checkSubscriptions() {
 		log.info("Iniciando revisión automática de pagos...");
 
-		List<Member> allMembers = (List<Member>) repository.findAll();
+		List<Member> allMembersActive = (List<Member>) repository.findByStatus(MemberStatus.ACTIVE);
 		LocalDate today = LocalDate.now();
 
-		for (Member m : allMembers) {
-			if (m.getStatus() == MemberStatus.ACTIVE) {
-				if (m.getExpirationDate() != null && today.isAfter(m.getExpirationDate())) {
-					m.setStatus(MemberStatus.DEBTOR);
-					repository.save(m);
-					log.info("Socio marcado como deudor: " + m.getFirstName() + " " + m.getLastName());
-				}
+		for (Member m : allMembersActive) {
+			if (m.getExpirationDate() != null && today.isAfter(m.getExpirationDate())) {
+				m.setStatus(MemberStatus.DEBTOR);
+				m.setUpdatedAt(LocalDateTime.now());
+				m.setUpdatedBy("CRON");
+				repository.save(m);
+				log.info("Socio marcado como deudor: " + m.getFirstName() + " " + m.getLastName() + " con ID: "
+						+ m.getId());
 			}
 		}
 	}
