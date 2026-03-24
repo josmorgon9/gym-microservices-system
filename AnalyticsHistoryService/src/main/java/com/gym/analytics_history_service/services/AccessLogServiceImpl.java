@@ -42,15 +42,9 @@ public class AccessLogServiceImpl {
 
 	public List<AccessLog> findLogsByStatusToday(String status) {
 		LocalDateTime now = LocalDateTime.now();
-		List<AccessLog> logsToday = repository.findByTimestampBetweenOrderByTimestampAsc(now.withHour(7).withMinute(45),
-				now.withHour(22).withMinute(16));
-		List<AccessLog> filteredLogs = new ArrayList<>();
-		for (AccessLog log : logsToday) {
-			if (log.getStatusAtMoment().equals(status)) {
-				filteredLogs.add(log);
-			}
-		}
-		return filteredLogs;
+		List<AccessLog> logsToday = repository.findByTimestampBetweenAndStatusAtMomentOrderByTimestampAsc(
+				now.withHour(7).withMinute(45), now.withHour(22).withMinute(16), status);
+		return logsToday;
 	}
 
 	public Page<AccessLog> findLogsByEvent(String event, Pageable pg) {
@@ -76,7 +70,8 @@ public class AccessLogServiceImpl {
 			long totalActual = counter.getOrDefault(hora, 0L);
 			// Tenemos en cuenta solo los eventos de entrada, puesto que a la hora de poner
 			// más entrenadores nos interesa saber las horas a la que llegan (y hay) más
-			// usuarios. La salida es irrelevante
+			// usuarios. La salida es irrelevante. La funcion del repository ya filtra todo,
+			// no hace falta if
 			counter.put(hora, totalActual + 1);
 		}
 

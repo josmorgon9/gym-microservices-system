@@ -13,6 +13,9 @@ public interface AccessLogRepository extends MongoRepository<AccessLog, String> 
 
 	List<AccessLog> findByTimestampBetweenOrderByTimestampAsc(LocalDateTime start, LocalDateTime end);
 
+	List<AccessLog> findByTimestampBetweenAndStatusAtMomentOrderByTimestampAsc(LocalDateTime start, LocalDateTime end,
+			String status);
+
 	Page<AccessLog> findByEventType(String event, Pageable pg);
 
 	List<AccessLog> findByTimestampBetweenAndEventTypeAndStatusAtMomentOrderByTimestampAsc(LocalDateTime start,
