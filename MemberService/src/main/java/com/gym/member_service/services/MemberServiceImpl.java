@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.gym.member_service.dto.AccessStatusDTO;
 import com.gym.member_service.dto.MemberUpdateDTO;
+import com.gym.member_service.dto.ParamsFilterDTO;
 import com.gym.member_service.models.Member;
 import com.gym.member_service.models.MemberStatus;
 import com.gym.member_service.repositories.MemberRepository;
@@ -128,20 +129,6 @@ public class MemberServiceImpl implements MemberService {
 		return repository.findByStatus(status);
 	}
 
-	@Override
-	public List<Member> findByFullName(String firstName, String lastName) {
-		List<Member> allMembers = (List<Member>) repository.findAll();
-		List<Member> filteredMembers = new ArrayList<>();
-
-		for (Member m : allMembers) {
-			if ((firstName == null || m.getFirstName().toLowerCase().contains(firstName.toLowerCase()))
-					&& (lastName == null || m.getLastName().toLowerCase().contains(lastName.toLowerCase()))) {
-				filteredMembers.add(m);
-			}
-		}
-		return filteredMembers;
-	}
-
 	public List<Member> findByBirthMonthStatus(int month, MemberStatus status) {
 
 		List<Member> allMembersStatus = (List<Member>) repository.findByStatus(status);
@@ -177,32 +164,12 @@ public class MemberServiceImpl implements MemberService {
 	}
 
 	@Override
-	public Optional<Member> findByParams(String firstName, String lastName, LocalDate birthDate, String email,
-			String phone, String address, MemberStatus status, LocalDateTime createdAt, LocalDate lastPaymentDate,
-			LocalDate expirationDate) { // objeto busqueda como parametros y devolver una lista de miembros
-
-		List<Member> allMembers = (List<Member>) repository.findAll();
-
-		for (Member m : allMembers) {
-			if ((firstName == null
-					|| (m.getFirstName() != null && m.getFirstName().toLowerCase().contains(firstName.toLowerCase())))
-					&& (lastName == null || (m.getLastName() != null
-							&& m.getLastName().toLowerCase().contains(lastName.toLowerCase())))
-					&& (birthDate == null || birthDate.equals(m.getBirthDate()))
-					&& (email == null || (m.getEmail() != null && m.getEmail().equalsIgnoreCase(email)))
-					&& (phone == null || phone.equals(m.getPhone()))
-					&& (address == null
-							|| (m.getAddress() != null && m.getAddress().toLowerCase().contains(address.toLowerCase())))
-					&& (status == null || status.equals(m.getStatus()))
-					&& (createdAt == null || createdAt.equals(m.getCreatedAt()))
-					&& (lastPaymentDate == null || lastPaymentDate.equals(m.getLastPaymentDate()))
-					&& (expirationDate == null || expirationDate.equals(m.getExpirationDate()))) {
-
-				return Optional.of(m);
-			}
-		}
-
-		return Optional.empty();
+	public List<Member> findByParams(ParamsFilterDTO dto) {
+		return repository.findByParams(
+				// Si el nombre no es nulo, pongo los % para el LIKE
+				dto.getFirstName() != null ? "%" + dto.getFirstName() + "%" : null,
+				dto.getLastName() != null ? "%" + dto.getLastName() + "%" : null, dto.getBirthDate(), dto.getEmail(),
+				dto.getPhone(), dto.getAddress() != null ? "%" + dto.getAddress() + "%" : null, dto.getUpdatedBy());
 	}
 
 }

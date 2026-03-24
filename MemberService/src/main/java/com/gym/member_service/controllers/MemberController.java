@@ -1,7 +1,5 @@
 package com.gym.member_service.controllers;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.gym.member_service.dto.AccessStatusDTO;
 import com.gym.member_service.dto.MemberUpdateDTO;
+import com.gym.member_service.dto.ParamsFilterDTO;
 import com.gym.member_service.models.Member;
 import com.gym.member_service.models.MemberStatus;
 import com.gym.member_service.services.MemberService;
@@ -107,21 +106,12 @@ public class MemberController {
 		return ResponseEntity.ok(filteredList);
 	}
 
-	@Operation(summary = "Buscador por nombre completo", description = "Filtra socios por nombre y/o apellido de forma flexible.")
-	@GetMapping("/search")
-	public ResponseEntity<List<Member>> searchByFullName(@RequestParam(required = false) String firstName,
-			@RequestParam(required = false) String lastName) {
-
-		List<Member> filteredList = service.findByFullName(firstName, lastName);
-
-		return ResponseEntity.ok(filteredList);
-	}
-
 	@Operation(summary = "Buscador de cumpleaños por mes y estado", description = "Obtiene los socios que cumplen años en un mes específico (1-12) y tiene el estado elegido.")
 	@ApiResponses(value = { @ApiResponse(responseCode = "200", description = "Búsqueda realizada"),
 			@ApiResponse(responseCode = "400", description = "Número de mes inválido (debe ser entre 1 y 12)") })
 	@GetMapping("/search-month-status")
-	public ResponseEntity<List<Member>> searchByMonthStatus(@RequestParam int month, @RequestParam MemberStatus status) {
+	public ResponseEntity<List<Member>> searchByMonthStatus(@RequestParam int month,
+			@RequestParam MemberStatus status) {
 
 		if (month < 1 || month > 12) {
 			return ResponseEntity.badRequest().build();
@@ -134,19 +124,9 @@ public class MemberController {
 
 	@Operation(summary = "Búsqueda de socio por parámetros")
 	@GetMapping("/search-params")
-	public ResponseEntity<?> search(@RequestParam(required = false) String firstName,
-			@RequestParam(required = false) String lastName, @RequestParam(required = false) LocalDate birthDate,
-			@RequestParam(required = false) String email, @RequestParam(required = false) String phone,
-			@RequestParam(required = false) String address, @RequestParam(required = false) MemberStatus status,
-			@RequestParam(required = false) LocalDateTime createdAt,
-			@RequestParam(required = false) LocalDate lastPaymentDate,
-			@RequestParam(required = false) LocalDate expirationDate) {
-		Optional<Member> memberFound = service.findByParams(firstName, lastName, birthDate, email, phone, address,
-				status, createdAt, lastPaymentDate, expirationDate);
-		if (memberFound.isPresent()) {
-			return ResponseEntity.ok(memberFound);
-		}
-		return ResponseEntity.notFound().build();
+	public ResponseEntity<?> search(@RequestBody ParamsFilterDTO params) {
+		List<Member> membersFound = service.findByParams(params);
+		return ResponseEntity.ok(membersFound);
 
 	}
 
