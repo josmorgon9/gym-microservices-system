@@ -53,6 +53,10 @@ public class AccessLogServiceImpl {
 		return filteredLogs;
 	}
 
+	public Page<AccessLog> findLogsByEvent(String event, Pageable pg) {
+		return repository.findByEventType(event, pg);
+	}
+
 	public List<HourPersonsDTO> getPeakHours(LocalDate start, LocalDate end) {
 		// 1. Cargamos los logs entre las dos fechas
 		List<AccessLog> logs = repository.findByTimestampBetweenOrderByTimestampAsc(start.atStartOfDay(),

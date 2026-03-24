@@ -73,6 +73,18 @@ public class AccessLogController {
 		return ResponseEntity.ok(logs);
 	}
 
+	@Operation(summary = "Logs de por tipo de evento", description = "Obtiene los accesos totales filtrando por ENTRY o EXIT.")
+	@ApiResponse(responseCode = "200", description = "Lista de hoy obtenida correctamente")
+	@ApiResponse(responseCode = "400", description = "Tipo de evento no aceptado, las diferentes opciones son 'ENTRY, EXIT, EXIT sin torno'.")
+	@GetMapping("/byEvent")
+	public ResponseEntity<?> searchLogsByEvent(@RequestParam String event, Pageable pg) {
+		if ("ENTRY".equals(event) || "EXIT".equals(event) || "EXIT sin torno".equals(event)) {
+			Page<AccessLog> logs = service.findLogsByEvent(event, pg);
+			return ResponseEntity.ok(logs);
+		}
+		return ResponseEntity.badRequest().build();
+	}
+
 	@Operation(summary = "Datos de hora - personas para futura gráfica", description = "Calcula la cantidad de personas que entraron por cada hora del día en un rango de fechas.")
 	@ApiResponse(responseCode = "200", description = "Análisis de horas generado con éxito")
 	@GetMapping("/logsByHour")
