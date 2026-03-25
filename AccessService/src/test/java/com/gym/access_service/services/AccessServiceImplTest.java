@@ -9,7 +9,6 @@ import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -33,7 +32,7 @@ public class AccessServiceImplTest {
 
 	@Test
 	void testEventEntry() {
-		// GIVEN: Respuesta del Micro 1
+		// GIVEN
 		Long id = 1L;
 		AccessStatusDTO mockStatus = new AccessStatusDTO();
 		mockStatus.setMemberId(id);
@@ -44,58 +43,41 @@ public class AccessServiceImplTest {
 		// WHEN
 		when(memberClient.getAccessStatus(id)).thenReturn(mockStatus);
 
-		// Captor para obtener el evento que se enviará a Kafka, puesto que la función
-		// devuelve un void
-		ArgumentCaptor<AccessEventDTO> capturador = ArgumentCaptor.forClass(AccessEventDTO.class);
-
+		// Lo que devulve la función es el mismo objeto que se enviará a Kafka
 		AccessEventDTO resultado = accessService.eventEntry(id);
 
-		// THEN: Verificamos que se envió a Kafka el topic y el objeto correcto
-		verify(kafkaTemplate).send(eq("gym-access-events"), capturador.capture());
+		// THEN
+		assertEquals("ENTRY", resultado.getEventType(), "El tipo de evento debe ser entrada");
+		assertEquals("Pepe Botella", resultado.getFullName());
+		assertTrue(resultado.isCanAccess());
+		assertNotNull(resultado.getTimestamp(), "El Service debe generar una fecha");
 
-		AccessEventDTO eventoEnviado = capturador.getValue();
-
-		assertEquals("ENTRY", eventoEnviado.getEventType());
-		assertEquals("Pepe Botella", eventoEnviado.getFullName());
-		assertTrue(eventoEnviado.isCanAccess());
-		assertNotNull(eventoEnviado.getTimestamp());
-
-		// Comprobacion de que lo que devuelve el método (resultado)
-		// es lo mismo que lo que se envía a Kafka (eventoEnviado)
-		assertEquals(resultado, eventoEnviado);
+		// Verificamos el envío a Kafka usando el objeto devuelto por la funcion
+		verify(kafkaTemplate).send(eq("gym-access-events"), eq(resultado));
 	}
 
 	@Test
 	void testEventExit() {
-		// GIVEN: Respuesta del Micro 1
+		// GIVEN
 		Long id = 1L;
 		AccessStatusDTO mockStatus = new AccessStatusDTO();
 		mockStatus.setMemberId(id);
 		mockStatus.setFullName("Pepe Botella");
 		mockStatus.setStatus("INACTIVE");
-		mockStatus.setCanAccess(false);
+		mockStatus.setCanAccess(false); // Viene como false del Micro 1
 
 		// WHEN
 		when(memberClient.getAccessStatus(id)).thenReturn(mockStatus);
 
-		// Captor para obtener el evento que se enviará a Kafka, puesto que la función
-		// devuelve un void
-		ArgumentCaptor<AccessEventDTO> capturador = ArgumentCaptor.forClass(AccessEventDTO.class);
-
 		AccessEventDTO resultado = accessService.eventExit(id);
 
-		// THEN: Verificamos que se envió a Kafka el topic y el objeto correcto
-		verify(kafkaTemplate).send(eq("gym-access-events"), capturador.capture());
+		// THEN
+		assertEquals("EXIT", resultado.getEventType(), "El tipo de evento debe ser salida");
+		assertTrue(resultado.isCanAccess(), "Se permite la salida siempre (de false a true)");
+		assertEquals("Pepe Botella", resultado.getFullName());
 
-		AccessEventDTO eventoEnviado = capturador.getValue();
-
-		assertEquals("EXIT", eventoEnviado.getEventType());
-		assertEquals("Pepe Botella", eventoEnviado.getFullName());
-		assertTrue(eventoEnviado.isCanAccess()); // Se le permite salir (cambia de false a true)
-		assertNotNull(eventoEnviado.getTimestamp());
-
-		// Verificamos que el objeto devuelto y el enviado son el mismo
-		assertEquals(resultado, eventoEnviado);
+		// Verificamos el envío a Kafka usando el objeto devuelto por la funcion
+		verify(kafkaTemplate).send(eq("gym-access-events"), eq(resultado));
 	}
 
 }
