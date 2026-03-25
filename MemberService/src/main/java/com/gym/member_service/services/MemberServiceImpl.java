@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -39,12 +40,21 @@ public class MemberServiceImpl implements MemberService {
 	@Override
 	public Member save(Member member) {
 		// Para no crear el id hasta validar el atributo único
+		List<String> errores = new ArrayList<>();
+
+		// Validar Email
 		if (repository.existsByEmail(member.getEmail())) {
-			throw new IllegalArgumentException("El Email " + member.getEmail() + " ya existe en la base de datos.");
+			errores.add("El Email '" + member.getEmail() + "' ya existe.");
 		}
 
+		// Validar Teléfono
 		if (repository.existsByPhone(member.getPhone())) {
-			throw new IllegalArgumentException("El teléfono " + member.getPhone() + " ya existe en la base de datos.");
+			errores.add("El teléfono '" + member.getPhone() + "' ya existe.");
+		}
+
+		if (!errores.isEmpty()) {
+			String mensaje = errores.stream().collect(Collectors.joining(" | "));
+			throw new IllegalArgumentException(mensaje);
 		}
 
 		return repository.save(member);
