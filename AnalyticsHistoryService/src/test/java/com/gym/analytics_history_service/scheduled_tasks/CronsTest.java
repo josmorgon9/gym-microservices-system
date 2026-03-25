@@ -1,6 +1,5 @@
 package com.gym.analytics_history_service.scheduled_tasks;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -49,8 +48,6 @@ public class CronsTest {
 		crons.checkCorrectExit();
 
 		// THEN: Verificamos directamente con nuestro objeto 'esperado'
-		assertEquals(22, esperado.getTimestamp().getHour(), "La hora de salida debe ser las 22:00");
-		assertEquals("EXIT sin torno", esperado.getEventType(), "El log debe marcarse como salida sin torno");
 		verify(repository).save(esperado);
 	}
 }

@@ -75,6 +75,7 @@ public class AccessServiceImplTest {
 		assertEquals("EXIT", resultado.getEventType(), "El tipo de evento debe ser salida");
 		assertTrue(resultado.isCanAccess(), "Se permite la salida siempre (de false a true)");
 		assertEquals("Pepe Botella", resultado.getFullName());
+		assertNotNull(resultado.getTimestamp(), "El Service debe generar una fecha");
 
 		// Verificamos el envío a Kafka usando el objeto devuelto por la funcion
 		verify(kafkaTemplate).send(eq("gym-access-events"), eq(resultado));

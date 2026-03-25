@@ -83,8 +83,7 @@ public class MemberServiceImplTest {
 
 		// WHEN
 		when(repository.findById(id)).thenReturn(Optional.of(memberDb));
-		when(repository.save(any())).thenAnswer(i -> i.getArgument(0)); // Devuelve el objeto recibido para ver los
-																		// cambios del Service
+		when(repository.save(any())).thenReturn(memberDb);
 
 		Optional<Member> result = service.updateStatus(id, MemberStatus.ACTIVE);
 
@@ -113,7 +112,7 @@ public class MemberServiceImplTest {
 
 		// WHEN
 		when(repository.findById(id)).thenReturn(Optional.of(memberDb));
-		when(repository.save(any())).thenAnswer(i -> i.getArgument(0));
+		when(repository.save(any())).thenReturn(Optional.of(memberDb).get());
 
 		Optional<Member> result = service.update(id, dto);
 
