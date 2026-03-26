@@ -25,6 +25,12 @@ public class AccessServiceImpl {
 	// Topic definido en KafkaTopicConfig
 	private static final String TOPIC = "gym-access-events";
 
+	/**
+	 * 
+	 * @param id del usuario
+	 * @return AccessEventDTO de entrada que viaja por Kafka
+	 * 
+	 */
 	public AccessEventDTO eventEntry(Long id) {
 		// 1. Preguntamos al Micro 1 (Feign)
 		AccessStatusDTO status = memberClient.getAccessStatus(id);
@@ -42,6 +48,12 @@ public class AccessServiceImpl {
 		return event;
 	}
 
+	/**
+	 * 
+	 * @param id del usuario
+	 * @return AccessEventDTO de salida que viaja por Kafka
+	 * 
+	 */
 	public AccessEventDTO eventExit(Long id) {
 		// 1. Preguntamos al Micro 1 (Feign)
 		AccessStatusDTO status = memberClient.getAccessStatus(id);

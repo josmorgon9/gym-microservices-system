@@ -32,7 +32,7 @@ public class AccessServiceImplTest {
 
 	@Test
 	void testEventEntry() {
-		// GIVEN
+		// GIVEN: consulta al micro1
 		Long id = 1L;
 		AccessStatusDTO mockStatus = new AccessStatusDTO();
 		mockStatus.setMemberId(id);
@@ -58,7 +58,7 @@ public class AccessServiceImplTest {
 
 	@Test
 	void testEventExit() {
-		// GIVEN
+		// GIVEN: consulta al micro1
 		Long id = 1L;
 		AccessStatusDTO mockStatus = new AccessStatusDTO();
 		mockStatus.setMemberId(id);
