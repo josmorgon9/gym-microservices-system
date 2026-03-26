@@ -17,6 +17,11 @@ public class AccessLogServiceImpl {
 	private AccessLogRepository repository;
 
 	@KafkaListener(topics = "gym-access-events", groupId = "gym-history-group")
+	/**
+	 * 
+	 * @param event: recibido por Kafka del micro2 que se guarda en Mongo
+	 * 
+	 */
 	public void consumeAccessEvent(AccessLog event) {
 		log.info("Mensaje recibido desde Kafka: Socio {} - Evento: {}", event.getFullName(), event.getEventType());
 
