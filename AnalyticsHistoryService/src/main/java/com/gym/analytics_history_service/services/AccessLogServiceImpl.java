@@ -25,10 +25,23 @@ public class AccessLogServiceImpl {
 	@Autowired
 	AccessLogRepository repository;
 
+	/**
+	 * 
+	 * @param pg (page, size, sort)
+	 * @return Page de logs
+	 * 
+	 */
 	public Page<AccessLog> findAllPaged(Pageable pg) {
 		return repository.findAll(pg);
 	}
 
+	/**
+	 * 
+	 * @param start:   fecha de inicio en la que buscar logs
+	 * @param minutes: desde la fecha de inicio para limitar la búsquda
+	 * @return List de logs filtrado por las fechas
+	 * 
+	 */
 	public List<AccessLog> findLogsByTime(LocalDateTime start, int minutes) {
 
 		LocalDateTime end = start.plusMinutes(minutes);
@@ -36,10 +49,22 @@ public class AccessLogServiceImpl {
 		return repository.findByTimestampBetweenOrderByTimestampAsc(start, end);
 	}
 
+	/**
+	 * 
+	 * @param log: para checkear los crons del micro3
+	 * @return log creado manualmente
+	 * 
+	 */
 	public AccessLog save(AccessLog log) {
 		return repository.save(log);
 	}
 
+	/**
+	 * 
+	 * @param status para filtrar los logs
+	 * @return logs del día de hoy
+	 * 
+	 */
 	public List<AccessLog> findLogsByStatusToday(String status) {
 		LocalDateTime now = LocalDateTime.now();
 		List<AccessLog> logsToday = repository.findByTimestampBetweenAndStatusAtMomentOrderByTimestampAsc(
@@ -47,10 +72,26 @@ public class AccessLogServiceImpl {
 		return logsToday;
 	}
 
+	/**
+	 * 
+	 * @param event entre 'ENTRY, EXIT, EXIT sin torno'
+	 * @param pg    (page, sort, size)
+	 * @return Page de logs
+	 * 
+	 */
 	public Page<AccessLog> findLogsByEvent(String event, Pageable pg) {
 		return repository.findByEventType(event, pg);
 	}
 
+	/**
+	 * 
+	 * @param start  fecha inicio
+	 * @param end    fecha fin
+	 * @param event  entre 'ENTRY, EXIT, EXIT sin torno'
+	 * @param status entre 'ACTIVE, INACTIVE, DEBTOR'
+	 * @return lista de hora - nº de personas
+	 * 
+	 */
 	public List<HourPersonsDTO> getPeakHours(LocalDate start, LocalDate end, String event, String status) {
 		// 1. Cargamos los logs entre las dos fechas, además de solo entradas y de
 		// miembros activos para cargar solo lo necesario
@@ -93,6 +134,11 @@ public class AccessLogServiceImpl {
 		return res;
 	}
 
+	/**
+	 * 
+	 * @return String con el número de personas que hay en ese momento
+	 * 
+	 */
 	public String getCurrentPersons() {
 		// Lo normal es que nadie esté 4h o más dentro del gimnasio, procesamos menos
 		// logs al limitar las horas

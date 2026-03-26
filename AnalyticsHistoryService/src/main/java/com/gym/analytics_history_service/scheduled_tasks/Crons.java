@@ -29,6 +29,7 @@ public class Crons {
 
 	// @Scheduled(fixedRate = 10000)
 	@Scheduled(cron = "0 45 21 * * *")
+	// Cron que genera un evento de salida en caso de que un usario no lo tenga
 	public void checkCorrectExit() {
 		log.info("Iniciando revisión automática de usuarios sin salida...");
 
@@ -57,6 +58,8 @@ public class Crons {
 
 	// @Scheduled(fixedRate = 10000)
 	// @Scheduled(cron = "0 30 10 * * *")
+	// Cron que enviaría un sms/email en caso de que un usuario no haya ido al
+	// gimnasio 7 días o más
 	public void checkLastDate() {
 		log.info("Iniciando revisión automática de última visita...");
 		LocalDateTime now = LocalDateTime.now();
