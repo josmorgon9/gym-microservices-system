@@ -123,6 +123,8 @@ public class MemberServiceImplTest {
 		assertEquals("123456", result.get().getPhone()); // El teléfono sigue igual
 		assertEquals("GYM_OWNER", result.get().getUpdatedBy());
 		assertNotNull(result.get().getUpdatedAt());
+		verify(repository).save(any());
+
 	}
 
 	@Test

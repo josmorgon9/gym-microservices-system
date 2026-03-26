@@ -12,7 +12,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.gym.member_service.dto.AccessStatusDTO;
 import com.gym.member_service.dto.MemberUpdateDTO;
@@ -24,19 +23,35 @@ import com.gym.member_service.repositories.MemberRepository;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
-@Transactional
 @Slf4j
 public class MemberServiceImpl implements MemberService {
 
 	@Autowired
 	private MemberRepository repository;
 
+	/**
+	 *
+	 * @param pageable (page, size, sort)
+	 *
+	 * @return page<member>
+	 *
+	 */
 	@Override
 	public Page<Member> findAll(Pageable pg) {
 		Page<Member> members = repository.findAll(pg);
 		return members;
 	}
 
+	/**
+	 * 
+	 * @param Member a guardar
+	 * 
+	 * @throws IllegalArgumentException en caso de que exista en la BD el
+	 *                                  email/phone
+	 * 
+	 * @return member guardado en Oracle
+	 * 
+	 */
 	@Override
 	public Member save(Member member) {
 		// Para no crear el id hasta validar el atributo único
@@ -60,11 +75,27 @@ public class MemberServiceImpl implements MemberService {
 		return repository.save(member);
 	}
 
+	/**
+	 * 
+	 * @param Long id
+	 * 
+	 * @return Optional<Member>
+	 * 
+	 */
+
 	@Override
 	public Optional<Member> findById(Long id) {
 		return repository.findById(id);
 	}
 
+	/**
+	 * 
+	 * @param Long            id del miembro a modificar
+	 * @param MemberUpdateDTO atributos que se van a modificar
+	 * 
+	 * @return Optional<Member> miembro modificado
+	 * 
+	 */
 	@Override
 	public Optional<Member> update(Long id, MemberUpdateDTO memberDTO) {
 		Optional<Member> optMember = repository.findById(id);
@@ -97,6 +128,15 @@ public class MemberServiceImpl implements MemberService {
 		return optMember;
 	}
 
+	/**
+	 * 
+	 * @param Long         id: id del miembro a modificar
+	 * @param MemberStatus status: status al que va a cambiar el miembro
+	 * 
+	 * @return Optional<Member> miembro con el status modificado
+	 * 
+	 */
+
 	@Override
 	public Optional<Member> updateStatus(Long id, MemberStatus status) {
 		Optional<Member> optMem = repository.findById(id);
@@ -115,6 +155,13 @@ public class MemberServiceImpl implements MemberService {
 		return optMem;
 	}
 
+	/**
+	 * 
+	 * @param Long id: id del usuario
+	 * 
+	 * @return Optional<AccessStatusDTO>: DTO que consulta el micro2
+	 * 
+	 */
 	@Override
 	public Optional<AccessStatusDTO> checkAccessStatus(Long id) {
 		Optional<Member> optMem = repository.findById(id);
@@ -134,11 +181,29 @@ public class MemberServiceImpl implements MemberService {
 		return Optional.empty();
 	}
 
+	/**
+	 * 
+	 * @param MemberStatus status
+	 * 
+	 * @return List<Member>: lista de miembros con el estado elegido, si hay muchos
+	 *         usuarios quizás es mejor devolver un Page
+	 */
+
 	@Override
 	public List<Member> findByStatus(MemberStatus status) {
 		return repository.findByStatus(status);
 	}
 
+	/**
+	 * 
+	 * @param int     month: Mes a buscar en los usuarios que tienen cumpleaños en
+	 *                la BD
+	 * @param status: Estado por si no queremos consultar todos
+	 * 
+	 * @return List<Member>: lista con los miembros que cumplen los requisitos
+	 * 
+	 */
+	@Override
 	public List<Member> findByBirthMonthStatus(int month, MemberStatus status) {
 
 		List<Member> allMembersStatus = (List<Member>) repository.findByStatus(status);
@@ -152,9 +217,15 @@ public class MemberServiceImpl implements MemberService {
 		return filteredMembers;
 	}
 
+	/**
+	 * 
+	 * Cron que revisa diariamente los usuarios que tienen la mensualidad sin pagar
+	 * y los marca como DEBTOR
+	 * 
+	 */
 	// @Scheduled(fixedRate = 10000)
-	// Interesa hacer un paquete solo de crons
 	@Scheduled(cron = "0 45 7 * * *")
+	@Override
 	public void checkSubscriptions() {
 		log.info("Iniciando revisión automática de pagos...");
 
@@ -173,6 +244,14 @@ public class MemberServiceImpl implements MemberService {
 		}
 	}
 
+	/**
+	 * 
+	 * @param ParamsFilterDTO: dto con los atributos interesantes a filtar de un
+	 *                         miembro
+	 * 
+	 * @return List<Member>: lista con los miembros que cumplen los requisitos
+	 * 
+	 */
 	@Override
 	public List<Member> findByParams(ParamsFilterDTO dto) {
 		return repository.findByParams(
