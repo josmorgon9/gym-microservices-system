@@ -30,13 +30,13 @@ public class AccessController {
 	}
 
 	@PostMapping("/entry/{id}")
-	public ResponseEntity<?> entry(@PathVariable Long id) {
+	public ResponseEntity<?> entry(@PathVariable Long id) throws Exception {
 		AccessEventDTO response = service.eventEntry(id);
 		return ResponseEntity.ok(response);
 	}
 
 	@PostMapping("/exit/{id}")
-	public ResponseEntity<?> exit(@PathVariable Long id) {
+	public ResponseEntity<?> exit(@PathVariable Long id) throws Exception {
 		AccessEventDTO response = service.eventExit(id);
 		return ResponseEntity.ok(response);
 	}

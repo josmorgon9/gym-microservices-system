@@ -31,7 +31,7 @@ public class AccessServiceImplTest {
 	private AccessServiceImpl accessService;
 
 	@Test
-	void testEventEntry() {
+	void testEventEntry() throws Exception {
 		// GIVEN: consulta al micro1
 		Long id = 1L;
 		AccessStatusDTO mockStatus = new AccessStatusDTO();
@@ -57,7 +57,7 @@ public class AccessServiceImplTest {
 	}
 
 	@Test
-	void testEventExit() {
+	void testEventExit() throws Exception {
 		// GIVEN: consulta al micro1
 		Long id = 1L;
 		AccessStatusDTO mockStatus = new AccessStatusDTO();
